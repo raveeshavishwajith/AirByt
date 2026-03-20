@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AirByt Software – Pvt Ltd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080f;
+    --bg2: #0d0f1a;
+    --red: #e83030;
+    --red2: #ff5252;
+    --white: #f0f2ff;
+    --muted: #5a5e7a;
+    --border: rgba(232,48,48,0.15);
+    --card: rgba(255,255,255,0.03);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(7,8,15,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.7rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+  }
+  .logo span { color: var(--red); }
+
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    transition: color .25s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--red);
+    color: var(--white) !important;
+    padding: .5rem 1.3rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem !important;
+    font-weight: 500 !important;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .25s, transform .2s !important;
+  }
+  .nav-cta:hover { background: var(--red2) !important; transform: translateY(-2px); color: var(--white) !important; }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--white); transition: all .3s; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 7rem 5% 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(232,48,48,0.12) 0%, transparent 70%);
+    top: 50%; left: 55%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+
+  .hero-arc {
+    position: absolute;
+    width: 520px; height: 520px;
+    border: 2px solid rgba(232,48,48,0.12);
+    border-radius: 50%;
+    top: 50%; left: 62%;
+    transform: translate(-50%,-50%);
+    animation: rotate 18s linear infinite;
+  }
+  .hero-arc::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    background: var(--red);
+    border-radius: 50%;
+    top: -5px; left: 50%;
+    box-shadow: 0 0 20px var(--red);
+  }
+
+  @keyframes rotate { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  .hero-content { position: relative; z-index: 1; max-width: 640px; }
+
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .hero-tag::before {
+    content: ''; display: block;
+    width: 28px; height: 1px;
+    background: var(--red);
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+    line-height: .95;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+  h1 em { color: var(--red); font-style: normal; }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+  }
+
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    padding: .85rem 2rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background .25s, transform .2s, box-shadow .25s;
+    box-shadow: 0 0 30px rgba(232,48,48,0.25);
+  }
+  .btn-primary:hover { background: var(--red2); transform: translateY(-3px); box-shadow: 0 8px 40px rgba(232,48,48,0.4); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    padding: .85rem 2rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: border-color .25s, transform .2s;
+  }
+  .btn-ghost:hover { border-color: var(--white); transform: translateY(-3px); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    color: var(--white);
+    letter-spacing: .04em;
+  }
+  .stat-num span { color: var(--red); }
+  .stat-label {
+    font-size: .78rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-top: .1rem;
+  }
+
+  /* ── SECTIONS COMMON ── */
+  section { padding: 6rem 5%; }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .73rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: .8rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-tag::before { content: ''; display: block; width: 20px; height: 1px; background: var(--red); }
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    letter-spacing: .03em;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .section-desc { color: var(--muted); font-size: 1rem; font-weight: 300; line-height: 1.7; max-width: 500px; }
+
+  /* ── SERVICES ── */
+  #services { background: var(--bg2); }
+
+  .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; flex-wrap: wrap; gap: 2rem; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .service-card {
+    background: var(--bg2);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background .3s;
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--red);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .4s ease;
+  }
+  .service-card:hover { background: rgba(232,48,48,0.04); }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-icon {
+    width: 44px; height: 44px;
+    margin-bottom: 1.5rem;
+    color: var(--red);
+  }
+
+  .service-num {
+    position: absolute; top: 1.8rem; right: 2rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: rgba(255,255,255,0.04);
+    letter-spacing: .05em;
+    line-height: 1;
+  }
+
+  .service-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: .04em;
+    margin-bottom: .8rem;
+    color: var(--white);
+  }
+
+  .service-desc { font-size: .9rem; color: var(--muted); line-height: 1.7; font-weight: 300; }
+
+  /* ── WHY US ── */
+  #why { position: relative; }
+
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+
+  .why-visual {
+    position: relative; height: 420px;
+  }
+  .why-box {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    border-radius: 4px;
+  }
+  .why-box.b1 { top: 0; left: 0; width: 260px; }
+  .why-box.b2 { top: 100px; right: 0; width: 220px; background: rgba(232,48,48,0.06); border-color: rgba(232,48,48,0.3); }
+  .why-box.b3 { bottom: 0; left: 30px; width: 240px; }
+
+  .why-box-label { font-family: 'JetBrains Mono', monospace; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--red); margin-bottom: .5rem; }
+  .why-box-val { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: .05em; }
+  .why-box-sub { font-size: .82rem; color: var(--muted); margin-top: .3rem; font-weight: 300; }
+
+  .why-features { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2.5rem; }
+
+  .why-feature {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1.2rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: border-color .3s, background .3s;
+  }
+  .why-feature:hover { border-color: var(--border); background: var(--card); }
+
+  .why-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .why-feature-title { font-weight: 600; font-size: .95rem; margin-bottom: .3rem; }
+  .why-feature-desc { font-size: .85rem; color: var(--muted); font-weight: 300; line-height: 1.6; }
+
+  /* ── PROCESS ── */
+  #process { background: var(--bg2); }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0;
+    margin-top: 3.5rem;
+    position: relative;
+  }
+  .process-grid::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 5%; right: 5%;
+    height: 1px; background: var(--border);
+  }
+
+  .process-step { padding: 0 1.5rem 2rem; position: relative; }
+
+  .step-num {
+    width: 56px; height: 56px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: .06em;
+    color: var(--red);
+    background: var(--bg2);
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+    transition: background .3s, border-color .3s;
+  }
+  .process-step:hover .step-num { background: var(--red); color: var(--white); border-color: var(--red); }
+
+  .step-title { font-weight: 600; font-size: 1rem; margin-bottom: .5rem; }
+  .step-desc { font-size: .85rem; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+  /* ── CONTACT ── */
+  #contact { position: relative; }
+
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 5rem; align-items: start; }
+
+  .contact-info { padding-top: .5rem; }
+  .contact-item { display: flex; gap: 1rem; align-items: flex-start; margin-top: 2rem; }
+  .ci-icon { width: 40px; height: 40px; background: rgba(232,48,48,0.1); border: 1px solid rgba(232,48,48,0.25); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ci-icon svg { width: 18px; height: 18px; color: var(--red); }
+  .ci-label { font-family: 'JetBrains Mono', monospace; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .25rem; }
+  .ci-val { font-size: .92rem; color: var(--white); }
+
+  /* Form */
+  .contact-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    border-radius: 4px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-full { grid-column: 1 / -1; }
+
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: .5rem;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    padding: .75rem 1rem;
+    outline: none;
+    transition: border-color .25s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--red); }
+  textarea { resize: vertical; min-height: 120px; }
+  select option { background: #1a1c2a; }
+
+  .form-submit {
+    margin-top: 1.5rem;
+    width: 100%;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 1rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .25s, transform .2s, box-shadow .25s;
+    box-shadow: 0 0 30px rgba(232,48,48,0.2);
+  }
+  .form-submit:hover { background: var(--red2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(232,48,48,0.35); }
+
+  .form-note { font-size: .78rem; color: var(--muted); margin-top: .8rem; text-align: center; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2.5rem 5%;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: .06em;
+  }
+  .footer-logo span { color: var(--red); }
+  .footer-copy { font-size: .8rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: .78rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--white); }
+
+  /* ── ANIMATIONS ── */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SUCCESS ── */
+  .success-msg {
+    display: none;
+    background: rgba(46,200,100,0.1);
+    border: 1px solid rgba(46,200,100,0.3);
+    color: #4cde8a;
+    padding: 1rem;
+    border-radius: 4px;
+    text-align: center;
+    font-size: .88rem;
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .why-grid { grid-template-columns: 1fr; }
+    .why-visual { display: none; }
+    .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .process-grid::before { display: none; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; flex-direction: column; position: fixed; top: 60px; left: 0; right: 0; background: rgba(7,8,15,0.97); padding: 2rem 5%; gap: 1.5rem; border-bottom: 1px solid var(--border); }
+    .nav-links.open { display: flex; }
+    .hamburger { display: flex; }
+    .hero-stats { gap: 2rem; }
+    .services-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 480px) {
+    .hero-btns { flex-direction: column; }
+    .btn-primary, .btn-ghost { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>Air</span>Byt</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact" class="nav-cta">Contact Us</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-arc"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">AirByt Software · Pvt Ltd</div>
+    <h1>Build <em>Faster.</em><br>Scale <em>Smarter.</em></h1>
+    <p class="hero-sub">We engineer software that moves at the speed of ambition — from concept to deployment, with precision and purpose.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Start a Project</a>
+      <a href="#services" class="btn-ghost">Explore Services</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">50<span>+</span></div>
+        <div class="stat-label">Projects Delivered</div>
+      </div>
+      <div>
+        <div class="stat-num">98<span>%</span></div>
+        <div class="stat-label">Client Retention</div>
+      </div>
+      <div>
+        <div class="stat-num">5<span>+</span></div>
+        <div class="stat-label">Years of Expertise</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header fade-up">
+    <div>
+      <div class="section-tag">What We Do</div>
+      <h2>Our Services</h2>
+    </div>
+    <p class="section-desc">End-to-end software solutions engineered to perform, scale, and evolve with your business.</p>
+  </div>
+
+  <div class="services-grid fade-up">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+      <div class="service-title">Web Development</div>
+      <p class="service-desc">Modern, performant web applications built with the latest frameworks — React, Next.js, Laravel, and more.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>
+      </svg>
+      <div class="service-title">Mobile Apps</div>
+      <p class="service-desc">Cross-platform iOS & Android applications with native performance and seamless user experiences.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+      <div class="service-title">Cloud Solutions</div>
+      <p class="service-desc">Scalable cloud infrastructure, DevOps pipelines, and managed hosting on AWS, GCP, and Azure.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+      </svg>
+      <div class="service-title">AI Integration</div>
+      <p class="service-desc">Embed intelligent features — NLP, computer vision, predictive analytics — directly into your product.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <div class="service-title">Cybersecurity</div>
+      <p class="service-desc">Security audits, penetration testing, and compliance frameworks to keep your systems protected.</p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>
+      <div class="service-title">Custom ERP / CRM</div>
+      <p class="service-desc">Tailored enterprise systems that fit exactly how your business operates — not the other way around.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="why-grid">
+    <div class="fade-up">
+      <div class="section-tag">Why AirByt</div>
+      <h2>Built Different,<br>Delivered Right</h2>
+      <p class="section-desc">We don't just write code — we architect solutions with a razor-sharp focus on outcomes that matter to your business.</p>
+      <div class="why-features">
+        <div class="why-feature">
+          <div class="why-dot"></div>
+          <div>
+            <div class="why-feature-title">Agile & Transparent</div>
+            <div class="why-feature-desc">Weekly sprints, live project dashboards, and direct engineer access. You're never in the dark.</div>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-dot"></div>
+          <div>
+            <div class="why-feature-title">Full-Stack Ownership</div>
+            <div class="why-feature-desc">From UI design to database architecture, we own the full delivery so there are no cracks to fall through.</div>
+          </div>
+        </div>
+        <div class="why-feature">
+          <div class="why-dot"></div>
+          <div>
+            <div class="why-feature-title">Post-Launch Support</div>
+            <div class="why-feature-desc">90-day warranty on all builds, plus long-term maintenance retainers that keep systems performing.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-visual fade-up">
+      <div class="why-box b1">
+        <div class="why-box-label">Avg. Delivery Time</div>
+        <div class="why-box-val">6 Wks</div>
+        <div class="why-box-sub">From brief to live deployment</div>
+      </div>
+      <div class="why-box b2">
+        <div class="why-box-label">Client Satisfaction</div>
+        <div class="why-box-val">4.9 ★</div>
+        <div class="why-box-sub">Across all projects</div>
+      </div>
+      <div class="why-box b3">
+        <div class="why-box-label">Uptime SLA</div>
+        <div class="why-box-val">99.9%</div>
+        <div class="why-box-sub">Guaranteed on managed hosting</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div style="text-align:center; margin-bottom:.5rem;" class="fade-up">
+    <div class="section-tag" style="justify-content:center;">How We Work</div>
+    <h2>Our Process</h2>
+    <p class="section-desc" style="margin: .8rem auto 0; text-align:center;">A lean, proven methodology that turns complex requirements into shipped software — on time, every time.</p>
+  </div>
+
+  <div class="process-grid fade-up">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Discovery</div>
+      <p class="step-desc">We deep-dive into your goals, users, and constraints to define a clear technical roadmap.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Design & Prototype</div>
+      <p class="step-desc">Interactive wireframes and system architecture signed off before a single line of production code is written.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Development</div>
+      <p class="step-desc">Agile sprints with continuous integration, code reviews, and weekly demos to keep you in control.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <div class="step-title">QA & Testing</div>
+      <p class="step-desc">Automated test suites, manual QA, performance benchmarking, and security scanning before launch.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">05</div>
+      <div class="step-title">Launch & Support</div>
+      <p class="step-desc">Zero-downtime deployment with proactive monitoring and a dedicated support channel post-launch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="fade-up">
+      <div class="section-tag">Get In Touch</div>
+      <h2>Let's Build<br>Something<br>Great</h2>
+      <p class="section-desc" style="margin-top:.8rem;">Have a project in mind? Drop us a message and our team will get back within 24 hours.</p>
+
+      <div class="contact-item">
+        <div class="ci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div>
+          <div class="ci-label">Phone</div>
+          <div class="ci-val">+94 70 123 4567</div>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="ci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div>
+          <div class="ci-label">Email</div>
+          <div class="ci-val">hello@airbyt.io</div>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="ci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <div class="ci-label">Location</div>
+          <div class="ci-val">Colombo, Sri Lanka</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form fade-up">
+      <div class="form-grid">
+        <div>
+          <label>First Name</label>
+          <input type="text" id="fname" placeholder="John">
+        </div>
+        <div>
+          <label>Last Name</label>
+          <input type="text" id="lname" placeholder="Doe">
+        </div>
+        <div>
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="john@company.com">
+        </div>
+        <div>
+          <label>Phone Number</label>
+          <input type="tel" id="phone" placeholder="+94 xx xxx xxxx">
+        </div>
+        <div class="form-full">
+          <label>Service Interested In</label>
+          <select id="service">
+            <option value="">Select a service...</option>
+            <option>Web Development</option>
+            <option>Mobile Application</option>
+            <option>Cloud Solutions</option>
+            <option>AI Integration</option>
+            <option>Cybersecurity</option>
+            <option>Custom ERP / CRM</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-full">
+          <label>Project Brief</label>
+          <textarea id="message" placeholder="Tell us about your project, timeline, and budget..."></textarea>
+        </div>
+      </div>
+      <button class="form-submit" onclick="submitForm()">Send Message →</button>
+      <div class="success-msg" id="successMsg">✓ Message received! We'll be in touch within 24 hours.</div>
+      <p class="form-note">By submitting, you agree to our privacy policy. No spam, ever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>Air</span>Byt Software · Pvt Ltd</div>
+  <div class="footer-copy">© 2025 AirByt Software Pvt Ltd. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Hamburger menu
+  const ham = document.getElementById('hamburger');
+  const nav = document.getElementById('navLinks');
+  ham.addEventListener('click', () => nav.classList.toggle('open'));
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Form submit
+  function submitForm() {
+    const fname = document.getElementById('fname').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    if (!fname || !email || !message) { alert('Please fill in at least your name, email, and project brief.'); return; }
+    document.getElementById('successMsg').style.display = 'block';
+    document.querySelector('.form-submit').disabled = true;
+    document.querySelector('.form-submit').textContent = 'Sent ✓';
+    document.querySelector('.form-submit').style.background = '#2ec864';
+  }
+
+  // Stagger animation delays
+  document.querySelectorAll('.service-card').forEach((c, i) => {
+    c.style.transitionDelay = (i * 0.08) + 's';
+    c.classList.add('fade-up');
+    observer.observe(c);
+  });
+  document.querySelectorAll('.process-step').forEach((c, i) => {
+    c.style.transitionDelay = (i * 0.1) + 's';
+    c.classList.add('fade-up');
+    observer.observe(c);
+  });
+</script>
+</body>
+</html>
